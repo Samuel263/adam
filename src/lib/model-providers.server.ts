@@ -54,11 +54,17 @@ export async function requestRemoteChat(input: {
       method: 'POST',
       headers,
       body: JSON.stringify(body),
-      redirect: 'error',
+      redirect: 'manual',
       signal: AbortSignal.timeout(60_000),
     })
+    if (response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400)) return { content: null, error: 'invalid_url' }
     if (!response.ok) return { content: null, error: providerErrorForStatus(response.status) }
-    const content = extractProviderContent(input.provider, await response.json())
+    const payload: unknown = await response.json()
+    if (payload && typeof payload === 'object' && 'error' in payload && payload.error && typeof payload.error === 'object') {
+      const code = 'code' in payload.error && typeof payload.error.code === 'number' ? payload.error.code : 500
+      return { content: null, error: providerErrorForStatus(code) }
+    }
+    const content = extractProviderContent(input.provider, payload)
     return content ? { content, error: null } : { content: null, error: 'empty' }
   } catch {
     return { content: null, error: 'unavailable' }

@@ -78,7 +78,17 @@ describe('remote chat execution', () => {
     const { requestRemoteChat } = await import('@/lib/model-providers.server')
     expect(await requestRemoteChat({ provider: 'anthropic', baseUrl: 'https://api.anthropic.com/v1', apiKey: '', model: 'claude-example', messages: [{ role: 'user', content: 'Hello' }] })).toEqual({ content: 'Remote answer', error: null })
     expect(fetch.mock.calls[0]?.[0]).toBe('https://api.anthropic.com/v1/messages')
-    expect(fetch.mock.calls[0]?.[1]?.redirect).toBe('error')
+    expect(fetch.mock.calls[0]?.[1]?.redirect).toBe('manual')
+  })
+  it('rejects redirect responses without following credentials', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 302, headers: { location: 'https://other.example.com/chat' } })))
+    const { requestRemoteChat } = await import('@/lib/model-providers.server')
+    expect(await requestRemoteChat({ provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', apiKey: 'test-key', model: 'openai/gpt-4o-mini', messages: [{ role: 'user', content: 'Hello' }] })).toEqual({ content: null, error: 'invalid_url' })
+  })
+  it('surfaces upstream OpenRouter errors returned with HTTP 200', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: { code: 429, message: 'Rate limited' } }), { status: 200 })))
+    const { requestRemoteChat } = await import('@/lib/model-providers.server')
+    expect(await requestRemoteChat({ provider: 'openrouter', baseUrl: 'https://openrouter.ai/api/v1', apiKey: 'test-key', model: 'openai/gpt-4o-mini', messages: [{ role: 'user', content: 'Hello' }] })).toEqual({ content: null, error: 'rate_limit' })
   })
   it('reports remote rate limits without replacing them with a demo answer', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 429 })))

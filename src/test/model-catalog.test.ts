@@ -67,7 +67,11 @@ describe('Provider connection regressions', () => {
     vi.stubGlobal('fetch', fetch)
     const result = await fetchRemoteCatalog('custom', 'https://models.example.com/v1', 'test-credential')
     expect(result.data?.models).toEqual([{ id: 'custom-chat', name: 'custom-chat' }])
-    expect(fetch).toHaveBeenCalledWith(new URL('https://models.example.com/v1/models'), expect.objectContaining({ headers: { Authorization: 'Bearer test-credential' }, redirect: 'error' }))
+    expect(fetch).toHaveBeenCalledWith(new URL('https://models.example.com/v1/models'), expect.objectContaining({ headers: { Authorization: 'Bearer test-credential' }, redirect: 'manual' }))
+  })
+  it('refuses catalog redirects without following them', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 302, headers: { location: 'https://other.example.com/models' } })))
+    expect((await fetchRemoteCatalog('openrouter', 'https://openrouter.ai/api/v1', 'test-credential')).error).toBe('catalog_unavailable')
   })
   it('rejects private custom catalog addresses without sending a credential', async () => {
     const fetch = vi.fn()

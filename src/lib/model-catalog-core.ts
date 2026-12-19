@@ -68,7 +68,8 @@ export async function fetchCatalogPage(provider: string, baseUrl: string, apiKey
       else if (provider === 'gemini') headers['x-goog-api-key'] = apiKey
       else headers['Authorization'] = `Bearer ${apiKey}`
     }
-    const response = await fetch(url, { headers, redirect: 'error', signal: AbortSignal.timeout(20_000) })
+    const response = await fetch(url, { headers, redirect: 'manual', signal: AbortSignal.timeout(20_000) })
+    if (response.type === 'opaqueredirect' || (response.status >= 300 && response.status < 400)) return { data: null, error: 'catalog_unavailable' }
     if (!response.ok) return { data: null, error: response.status === 401 || response.status === 403 ? 'unauthorized' : response.status === 429 ? 'rate_limit' : 'catalog_unavailable' }
     const data = parseCatalogPage(await response.json(), provider, response.headers.get('link'))
     if (data.nextCursor === cursor) return { data: null, error: 'catalog_unavailable' }
