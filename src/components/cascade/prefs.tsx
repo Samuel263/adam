@@ -252,7 +252,8 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement
     if (theme === 'system') root.removeAttribute('data-theme')
     else root.setAttribute('data-theme', theme)
-  }, [theme])
+    root.classList.toggle('dark', theme === 'dark' || (theme === 'system' && sysDark))
+  }, [theme, sysDark])
 
   const lang = langSetting === 'auto' ? detectedLang : langSetting
   const t = useCallback((key: string) => S[lang][key] ?? S.es[key] ?? key, [lang])

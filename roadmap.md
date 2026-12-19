@@ -1,5 +1,10 @@
 # Current request
 
+- [x] Remove logo animation and correct dark-theme controls; verified light, dark and system modes.
+- [x] Add entry and exit motion to app windows and menus; verified profile/submenu, model picker, provider dialog, catalog and reduced-motion closing in a temporary account.
+
+# Previous request
+
 - [x] Apply the login-black primary color and theme-aware Adam logo; checked light and dark in browser.
 - [x] Repair provider catalog routing, credential refresh, and connection handling; 49 tests passed, real OpenRouter catalog/save/reopen and OpenAI invalid-key error checked with a temporary test user.
 - [ ] Verify successful OpenAI/OpenRouter generation with the user’s valid provider credentials; no valid paid-provider credential is available to the agent.

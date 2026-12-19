@@ -11,7 +11,6 @@ export default function CascadeApp() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
 
   useEffect(() => {
-    void import("./logoAnim");
     void supabase.auth.getSession().then(({ data }) => setSession(data.session));
     const { data } = supabase.auth.onAuthStateChange((_event, nextSession) =>
       setSession(nextSession),

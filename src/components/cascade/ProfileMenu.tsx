@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Presence } from '@radix-ui/react-presence'
 import type { ButtonHTMLAttributes, PointerEvent as ReactPointerEvent } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { supabase } from '@/integrations/supabase/client'
@@ -51,12 +52,10 @@ export default function ProfileMenu({ user, name }: { user: User; name: string }
   const root = useRef<HTMLDivElement>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
-  const [leaving, setLeaving] = useState(false)
   const close = () => {
-    if (leaving) return
     clearTimeout(timer.current)
-    setLeaving(true)
-    setTimeout(() => { setOpen(false); setSub(null); setLeaving(false) }, 150)
+    setOpen(false)
+    setSub(null)
   }
 
   // Submenús: se abren al pasar el cursor y se cierran con un pequeño retardo, para poder cruzar en diagonal hacia ellos.
@@ -86,8 +85,8 @@ export default function ProfileMenu({ user, name }: { user: User; name: string }
 
   return (
     <div className="sb-foot" ref={root}>
-      {open && (
-        <div className={'pm' + (leaving ? ' out' : '')} role="menu">
+      <Presence present={open}>
+        <div className="pm" role="menu" data-state={open ? 'open' : 'closed'}>
           <div className="pv" key="main">
             <button className="ph" role="menuitem" onClick={close} {...plain}>
               <span className="av">{initial}</span>
@@ -105,29 +104,29 @@ export default function ProfileMenu({ user, name }: { user: User; name: string }
             <div className="pw" onPointerEnter={hover('theme')} onPointerLeave={away}>
               <Row icon={I.sun} label={t('appearance')} sub={themeLabel} chev aria-haspopup="menu" aria-expanded={sub === 'theme'}
                 onClick={() => openSub('theme')} />
-              {sub === 'theme' && (
-                <div className="psub" role="menu">
+              <Presence present={sub === 'theme'}>
+                <div className="psub" role="menu" data-state={sub === 'theme' ? 'open' : 'closed'}>
                   {([['system', I.monitor], ['light', I.sun], ['dark', I.moon]] as const).map(([v, icon]) => (
                     <Row key={v} icon={icon} label={t(v)} onClick={() => setTheme(v)}>
                       {theme === v && <Svg h={I.check} />}
                     </Row>
                   ))}
                 </div>
-              )}
+              </Presence>
             </div>
 
             <div className="pw" onPointerEnter={hover('lang')} onPointerLeave={away}>
               <Row icon={I.lang} label={t('language')} sub={langLabel} chev aria-haspopup="menu" aria-expanded={sub === 'lang'}
                 onClick={() => openSub('lang')} />
-              {sub === 'lang' && (
-                <div className="psub up" role="menu">
+              <Presence present={sub === 'lang'}>
+                <div className="psub up" role="menu" data-state={sub === 'lang' ? 'open' : 'closed'}>
                   {(['auto', ...Object.keys(LANGS)] as LangSetting[]).map((v) => (
                     <Row key={v} label={v === 'auto' ? t('default') : LANGS[v]} onClick={() => setLang(v)}>
                       {langSetting === v && <Svg h={I.check} />}
                     </Row>
                   ))}
                 </div>
-              )}
+              </Presence>
             </div>
 
             <div className="ps" />
@@ -137,7 +136,7 @@ export default function ProfileMenu({ user, name }: { user: User; name: string }
             <Row icon={I.out} label={t('logout')} onClick={() => supabase.auth.signOut()} {...plain} />
           </div>
         </div>
-      )}
+      </Presence>
       <button className="who" aria-haspopup="menu" aria-expanded={open} onClick={() => (open ? close() : setOpen(true))}>
         <span className="av">{initial}</span>
         <span className="un">{name}</span>

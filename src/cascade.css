@@ -142,7 +142,7 @@ h1{font-weight:400;font-size:25px;line-height:32px;letter-spacing:-.58px;margin-
 /* menú de perfil */
 .pm{position:absolute;left:12px;right:12px;bottom:calc(100% + 8px);z-index:60;background:var(--pop);border:1px solid var(--box-border);border-radius:16px;padding:6px;box-shadow:0 8px 30px oklch(0.30387 0.04014 213.681 / .16),0 2px 8px oklch(0.30387 0.04014 213.681 / .08);transform-origin:bottom left;animation:pmIn .34s cubic-bezier(.16,1,.3,1) both}
 @keyframes pmIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
-.pm.out{animation:pmOut .16s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+.pm[data-state="closed"]{animation:pmOut .16s cubic-bezier(.4,0,1,1) both;pointer-events:none}
 @keyframes pmOut{to{opacity:0;transform:translateY(6px) scale(.97)}}
 .pv>*{animation:itemIn .38s cubic-bezier(.16,1,.3,1) both}
 .pv>:nth-child(1){animation-delay:48ms}
@@ -259,18 +259,18 @@ h1{font-weight:400;font-size:25px;line-height:32px;letter-spacing:-.58px;margin-
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--sb-h) transparent}}
 
 /* Color primario: el negro del botón de entrar. */
-:root{--login-black:oklch(0.24987 0.00297 196.966);--brand:var(--login-black);--brand-h:oklch(0.18 0 none);--adam-logo:var(--login-black)}
-:root[data-theme="dark"]{--adam-logo:oklch(1 0 none)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--adam-logo:oklch(1 0 none)}}
-.go{background:var(--brand);color:oklch(1.00000 0 none)}
+:root{--login-black:oklch(0.24987 0.00297 196.966);--brand:var(--login-black);--brand-h:oklch(0.18 0 none);--brand-icon:oklch(1 0 none);--adam-logo:var(--login-black)}
+:root[data-theme="dark"]{--adam-logo:oklch(1 0 none);--brand:oklch(1 0 none);--brand-h:oklch(0.92 0 none);--brand-icon:var(--login-black);color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--adam-logo:oklch(1 0 none);--brand:oklch(1 0 none);--brand-h:oklch(0.92 0 none);--brand-icon:var(--login-black);color-scheme:dark}}
+.go{background:var(--brand);color:var(--brand-icon)}
 .go:hover{background:var(--brand-h)}
-.go.off{background:color-mix(in srgb,var(--brand) 38%,var(--box));color:oklch(1.00000 0 none);cursor:default}
+.go.off{background:color-mix(in srgb,var(--brand) 38%,var(--box));color:var(--brand-icon);cursor:default}
 .go.off:hover{background:color-mix(in srgb,var(--brand) 38%,var(--box))}
 
-/* color de acento (azul) */
-:root{--accent:var(--login-black)}
-:root[data-theme="dark"]{--accent:oklch(0.92191 0 none)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:oklch(0.92191 0 none)}}
+/* Acento legible en ambos temas. */
+:root{--adam-accent:var(--login-black)}
+:root[data-theme="dark"]{--adam-accent:oklch(0.92191 0 none)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--adam-accent:oklch(0.92191 0 none)}}
 
 /* ================================================================
    PULIDO — tokens, interacción y movimiento unificados
@@ -348,7 +348,7 @@ button{touch-action:manipulation}
 /* entradas: la página aparece escalonada en vez de golpe */
 @keyframes fadeOnly{from{opacity:0}to{opacity:1}}
 @keyframes rowIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
-main>.logo,main>h1,main>.hero{animation:rise .55s var(--ease) backwards}
+main>h1,.hero h1{animation:rise .55s var(--ease) backwards}
 main>h1{animation-delay:.05s}
 main>.wrap{animation:rise .55s var(--ease) .08s backwards}
 .plan{animation:fadeOnly .6s ease .15s backwards}
@@ -395,23 +395,8 @@ main>.wrap{animation:rise .55s var(--ease) .08s backwards}
   .psub::before{display:none}
 }
 
-/* Logo · hover: latido en cascada continuo (lo activa logoAnim.js con la clase `lg-on`) */
-.logo path{transform-box:fill-box;transform-origin:center}
-@keyframes lg-pulse{0%,100%{transform:scale(1)}16%{transform:scale(1.16)}34%{transform:scale(1)}}
-@keyframes lg-line{0%,100%{stroke-width:12}20%{stroke-width:15}40%{stroke-width:12}}
-.logo path.lg-on:not([stroke]){animation:lg-pulse 1.4s ease-in-out calc(var(--i,0) * .18s) infinite}
-.logo path.lg-on[stroke]{animation:lg-line 1.4s ease-in-out infinite}
-@media (prefers-reduced-motion:reduce){.logo path.lg-on{animation:none}}
+.logo,.logo path{animation:none!important;transition:none!important}
 
-/* selector y centro de proveedores */
-.model-root{position:relative;display:flex;align-items:center;min-width:0}
-.model{max-width:190px;min-width:0}
-.model-name{min-width:0;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.model>.provider-logo{flex:none}
-.provider-logo{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;color:var(--icon)}
-.provider-logo>svg{display:block}
-.provider-openai,.provider-openrouter,.provider-grok,.provider-ollama{color:var(--text)}
-.provider-gemini,.provider-deepseek{color:oklch(0.59166 0.17098 254.793)}
 .provider-anthropic{color:oklch(0.67738 0.14444 32.937)}
 .provider-mistral,.provider-groq{color:oklch(0.705 0.18 55)}
 .provider-lmstudio{color:oklch(0.62 0.19 305)}
@@ -472,7 +457,7 @@ main>.wrap{animation:rise .55s var(--ease) .08s backwards}
 .connection-actions button:disabled{opacity:.55;cursor:default}
 .connection-actions .secondary{border:1px solid var(--box-border);background:var(--box)}
 .connection-actions .secondary:not(:disabled):hover{background:var(--side-hover)}
-.connection-actions .primary{background:var(--brand);color:oklch(1 0 none)}
+.connection-actions .primary{background:var(--brand);color:var(--brand-icon)}
 .connection-actions .primary:not(:disabled):hover{background:var(--brand-h)}
 @media (max-width:650px){.provider-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.model-dialog{padding:18px;width:calc(100vw - 20px);max-height:92dvh;border-radius:18px}.model-pop{width:min(310px,calc(100vw - 28px))}.model-name{max-width:72px}.model{max-width:118px;padding:0 6px;gap:3px}.model>.provider-logo{display:none}}
 @media (max-width:390px){.provider-grid{grid-template-columns:1fr}.model-name{max-width:54px}.connection-actions{flex-direction:column-reverse}.connection-actions button{width:100%}}
@@ -495,3 +480,17 @@ main>.wrap{animation:rise .55s var(--ease) .08s backwards}
 .catalog-command{background:var(--pop);color:var(--text)}.catalog-command [cmdk-input-wrapper]{border-color:var(--box-border)}.catalog-command [cmdk-list]{max-height:250px}.catalog-option{padding:10px 12px;margin:3px 5px;color:var(--text)}.catalog-option[data-selected=true]{background:var(--side-hover);color:var(--text)}
 .catalog-state{padding:22px 15px;font-size:13px;line-height:19px;color:var(--menu-sub)}.catalog-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px;border-top:1px solid var(--box-border);font-size:11px;color:var(--menu-sub)}.catalog-footer small{display:block;margin-top:2px}.catalog-footer button{color:var(--accent);font-size:11px}.catalog-hint{font-size:12px;line-height:18px;color:var(--menu-sub)}
 @media(max-width:650px){.model-intro{padding:14px;gap:10px}.model-intro h3{font-size:16px}.model-dialog-head{margin-bottom:18px}.catalog-label{align-items:flex-start}.catalog-label h4{max-width:60%}.provider-filters button{padding:7px 9px}.model-pop{max-height:min(360px,var(--radix-popover-content-available-height))}}
+
+/* Ventanas: conservar el contenido hasta terminar la salida. */
+@keyframes windowIn{from{opacity:0;transform:translateY(7px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes windowOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(5px) scale(.97)}}
+@keyframes overlayOut{from{opacity:1}to{opacity:0}}
+@keyframes modelDialogOut{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-48%) scale(.98)}}
+.model-pop[data-state="open"],.catalog-popover[data-state="open"],.psub[data-state="open"]{animation:windowIn .24s var(--ease) both}
+.model-pop[data-state="closed"],.catalog-popover[data-state="closed"],.psub[data-state="closed"]{animation:windowOut .18s var(--ease) both;pointer-events:none}
+.model-dialog[data-state="closed"]{animation:modelDialogOut .18s var(--ease) both;pointer-events:none}
+.model-overlay[data-state="closed"]{animation:overlayOut .18s ease both;pointer-events:none}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"] .go.off,:root[data-theme="dark"] .go.off:hover{background:var(--brand);color:var(--brand-icon)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .go.off,:root:not([data-theme="light"]) .go.off:hover{background:var(--brand);color:var(--brand-icon)}}
+@media(prefers-reduced-motion:reduce){.model-pop,.catalog-popover,.model-dialog,.model-overlay,.psub{animation-duration:.01ms!important}}
