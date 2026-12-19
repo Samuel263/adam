@@ -1,0 +1,132 @@
+{
+  "source": "bolt",
+  "project": "Cascade",
+  "capabilities": [
+    {
+      "capability": "application code and single-page experience",
+      "source": "React 18 + Vite source in chat-app.zip",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "Publish after the remaining data and live-account checks."
+    },
+    {
+      "capability": "database schema",
+      "source": "supabase/schema.sql: profiles, chats, messages, indexes, triggers",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "No further schema work required for the migrated app."
+    },
+    {
+      "capability": "application records",
+      "source": "No CSV or JSON record exports in chat-app.zip",
+      "outcome": "migrate",
+      "status": "pending_export",
+      "next_action": "Import profiles, chats, and messages after the user supplies filtered exports."
+    },
+    {
+      "capability": "auth identities",
+      "source": "Supabase email/password authentication; no user export attached",
+      "outcome": "migrate",
+      "status": "pending_export",
+      "next_action": "Map original user IDs to Lovable Cloud identities after the user exports emails and original IDs; verify first-login email confirmation and password setup."
+    },
+    {
+      "capability": "authorization and private data boundaries",
+      "source": "Owner-scoped RLS policies on profiles, chats, and messages",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "Owner policies and grants are present and the security linter is clean; live cross-user verification remains under end-to-end verification."
+    },
+    {
+      "capability": "bundled static assets",
+      "source": "Cascade SVG icons, favicon files, fonts, and descarga.png",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "Original icons and used assets are preserved; unused bundled fonts and dependencies were excluded."
+    },
+    {
+      "capability": "uploaded file bytes and storage objects",
+      "source": "No Supabase Storage schema or storage calls; attachment control is only a local file picker",
+      "outcome": "not_required",
+      "status": "verified_absent",
+      "next_action": "No storage migration required; preserve the existing file-picker behavior without claiming uploads are stored."
+    },
+    {
+      "capability": "predefined assistant replies and regeneration",
+      "source": "src/replies.js and send/regenerate flows in src/Home.jsx",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "Unit tests and browser checks passed."
+    },
+    {
+      "capability": "external service: Google Fonts",
+      "source": "Inter stylesheet in index.html and styles.css",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "Inter loads through the app metadata and renders in browser checks."
+    },
+    {
+      "capability": "external service: Supabase database and auth",
+      "source": "VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY client configuration",
+      "outcome": "migrate",
+      "status": "code_verified_records_pending",
+      "next_action": "Import existing records and identities when exports arrive."
+    },
+    {
+      "capability": "payments and subscriptions",
+      "source": "No payment SDK or payment calls; upgrade controls are presentational",
+      "outcome": "not_required",
+      "status": "verified_absent",
+      "next_action": "No payment migration required."
+    },
+    {
+      "capability": "public endpoints and server functions",
+      "source": "No routes, API handlers, edge functions, or fetch calls detected",
+      "outcome": "not_required",
+      "status": "verified_absent",
+      "next_action": "No endpoint migration required."
+    },
+    {
+      "capability": "authentication callbacks",
+      "source": "Email confirmation through Supabase Auth",
+      "outcome": "replace",
+      "status": "implemented_pending_user_verification",
+      "next_action": "A real user must confirm email, choose a new password, and sign in before this can be marked verified."
+    },
+    {
+      "capability": "webhooks, OAuth callbacks, and unknown external callers",
+      "source": "No webhook handlers, OAuth providers, or external callback URLs detected",
+      "outcome": "not_required",
+      "status": "verified_absent",
+      "next_action": "No webhook or OAuth callback migration required."
+    },
+    {
+      "capability": "scheduled jobs and realtime channels",
+      "source": "No cron configuration, schedules, or Supabase channel subscriptions detected",
+      "outcome": "not_required",
+      "status": "verified_absent",
+      "next_action": "No schedule or realtime migration required."
+    },
+    {
+      "capability": "secrets and public configuration",
+      "source": "VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY; .env excluded from inspection",
+      "outcome": "replace",
+      "status": "verified",
+      "next_action": "Lovable Cloud public configuration is connected; no source keys were copied."
+    },
+    {
+      "capability": "cutover",
+      "source": "Bolt-hosted application",
+      "outcome": "migrate",
+      "status": "pending_user_approval",
+      "next_action": "Publish after the user reviews the preview and chooses whether to import existing data now."
+    },
+    {
+      "capability": "end-to-end verification",
+      "source": "Migration requirements",
+      "outcome": "verify",
+      "status": "pending_user_verification",
+      "next_action": "Build, eight tests, account screens, simulated chat flows, mobile layouts, and security checks passed. Verify live email confirmation, password setup, chat CRUD, and cross-user privacy with a confirmed account."
+    }
+  ]
+}
