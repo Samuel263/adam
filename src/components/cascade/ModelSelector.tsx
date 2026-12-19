@@ -44,6 +44,11 @@ function ConnectionForm({ provider, editing, onBack, onSaved }: {
   const [error, setError] = useState('')
   const [tested, setTested] = useState(false)
   const [testing, setTesting] = useState(false)
+  // Change the cache identity without ever putting the credential in a query key.
+  useEffect(() => {
+    const timer = setTimeout(() => setCredentialRevision(value => value + 1), 300)
+    return () => clearTimeout(timer)
+  }, [apiKey])
   const save = useServerFn(saveModelConnection)
   const test = useServerFn(testModelConnection)
   const saveMutation = useMutation({ mutationFn: save })
@@ -110,7 +115,7 @@ function ConnectionForm({ provider, editing, onBack, onSaved }: {
       )}
       {provider.kind !== 'browser' && provider.kind !== 'local' && (
         <label>{t('apiKey')} <span>{provider.requiresKey && !editing?.hasApiKey ? t('required') : t('optional')}</span>
-          <input type="password" value={apiKey} onChange={(event) => { setApiKey(event.target.value); setTested(false) }} onBlur={() => setCredentialRevision(value => value + 1)} autoComplete="off"
+          <input type="password" value={apiKey} onChange={(event) => { setApiKey(event.target.value); setTested(false) }} autoComplete="off"
             placeholder={editing?.hasApiKey ? t('apiKeyKeep') : 'sk-…'} />
         </label>
       )}

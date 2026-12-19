@@ -24,7 +24,7 @@ export function catalogUrl(provider: string, baseUrl: string, cursor?: string, s
     url = new URL(`${clean.replace(/\/v1$/, '')}/api/tags`)
   } else if (provider === 'anthropic') {
     url = new URL(`${clean}/models`)
-    url.searchParams.set('limit', '1000')
+    url.searchParams.set('limit', '100')
     if (cursor) url.searchParams.set('after_id', cursor)
   } else {
     url = new URL(`${clean}/models`)

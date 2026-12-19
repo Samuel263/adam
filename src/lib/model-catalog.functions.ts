@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
 import { PROVIDERS, getProvider } from '@/components/cascade/providers'
 import type { CatalogResult } from './model-catalog-core'
+import { sameConnectionEndpoint } from './model-provider-core'
 
 export const listProviderModels = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
@@ -25,9 +26,9 @@ export const listProviderModels = createServerFn({ method: 'POST' })
       if (!connection || connection.provider !== provider.id) return { data: null, error: 'not_connected' }
       // Never send a stored credential to a changed endpoint.
       if (!apiKey && connection.encrypted_api_key && connection.key_iv) {
-        if (connection.base_url !== data.baseUrl) return { data: null, error: 'key_required' }
+        if (!sameConnectionEndpoint(connection.base_url, data.baseUrl)) return { data: null, error: 'key_required' }
         try { apiKey = await decryptApiKey(connection.encrypted_api_key, connection.key_iv) }
-        catch { return { data: null, error: 'unauthorized' } }
+        catch { return { data: null, error: 'key_required' } }
       }
     }
     if (provider.requiresKey && provider.id !== 'openrouter' && !apiKey) return { data: null, error: 'key_required' }

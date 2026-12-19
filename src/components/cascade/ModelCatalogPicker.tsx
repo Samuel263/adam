@@ -6,6 +6,7 @@ import { Command, CommandInput, CommandItem, CommandList } from '@/components/ui
 import { listProviderModels } from '@/lib/model-catalog.functions'
 import { fetchCatalogPage, mergeCatalogPages } from '@/lib/model-catalog-core'
 import type { CatalogResult } from '@/lib/model-catalog-core'
+import { isLoopbackUrl } from './providers'
 import type { ModelConnection, ProviderDefinition } from './providers'
 import { usePrefs } from './prefs'
 import { modelCopy } from './modelCopy'
@@ -16,7 +17,7 @@ export default function ModelCatalogPicker({ provider, editing, baseUrl, apiKey,
   provider: ProviderDefinition; editing: ModelConnection | null; baseUrl: string; apiKey: string
   model: string; onChange: (model: string) => void; credentialRevision: number
 }) {
-  const { lang } = usePrefs()
+  const { lang, t } = usePrefs()
   const c = modelCopy(lang)
   const [open, setOpen] = useState(false)
   const [manual, setManual] = useState(false)
@@ -24,7 +25,7 @@ export default function ModelCatalogPicker({ provider, editing, baseUrl, apiKey,
   const [remoteSearch, setRemoteSearch] = useState('')
   const [revision, setRevision] = useState(0)
   const list = useServerFn(listProviderModels)
-  const browserFetch = provider.kind === 'local' || provider.kind === 'custom'
+  const browserFetch = provider.kind === 'local' || (provider.kind === 'custom' && isLoopbackUrl(baseUrl))
   const canFetch = provider.id === 'openrouter' || provider.kind === 'browser' || provider.kind === 'local' || Boolean(apiKey.trim() || editing?.hasApiKey) || (provider.kind === 'custom' && Boolean(baseUrl.trim()))
   // Debounce only remote catalog search; no timers rotate or alter visible content.
   useEffect(() => { const timer = setTimeout(() => setRemoteSearch(search), 300); return () => clearTimeout(timer) }, [search])
@@ -57,6 +58,9 @@ export default function ModelCatalogPicker({ provider, editing, baseUrl, apiKey,
   const models = mergeCatalogPages(pages)
   const filtered = models.filter(item => `${item.name} ${item.id}`.toLowerCase().includes(search.toLowerCase()))
   const error = catalog.isError || catalog.data?.pages.some(page => page.error)
+  const errorCode = catalog.data?.pages.find(page => page.error)?.error
+  const specificError = errorCode ? t(`modelErr_${errorCode}`) : ''
+  const catalogError = specificError && specificError !== `modelErr_${errorCode}` ? specificError : c.unavailable
   const selected = models.find(item => item.id === model)
 
   return (
@@ -72,7 +76,7 @@ export default function ModelCatalogPicker({ provider, editing, baseUrl, apiKey,
           <Command className="catalog-command" shouldFilter={false}>
             <CommandInput placeholder={c.searchModels} aria-label={c.searchModels} value={search} onValueChange={setSearch} />
             <CommandList aria-label={c.select}>
-              {!canFetch ? <p className="catalog-state">{c.keyFirst}</p> : error ? <p role="alert" className="catalog-state">{c.unavailable}</p> : catalog.isPending || (catalog.isFetching && !models.length) ? <p role="status" className="catalog-state">{c.refreshing}</p> : !filtered.length ? <p className="catalog-state">{c.noModels}</p> : filtered.map(item => (
+              {!canFetch ? <p className="catalog-state">{c.keyFirst}</p> : error ? <p role="alert" className="catalog-state">{catalogError}</p> : catalog.isPending || (catalog.isFetching && !models.length) ? <p role="status" className="catalog-state">{c.refreshing}</p> : !filtered.length ? <p className="catalog-state">{c.noModels}</p> : filtered.map(item => (
                 <CommandItem key={item.id} value={item.id} onSelect={() => { onChange(item.id); setOpen(false) }} className="catalog-option">
                   <span><strong>{item.name}</strong>{item.name !== item.id && <small>{item.id}</small>}</span>{model === item.id && <span aria-hidden="true">✓</span>}
                 </CommandItem>

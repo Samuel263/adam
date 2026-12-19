@@ -56,3 +56,23 @@ describe('catalog URL regressions', () => {
     expect((await fetchCatalogPage('anthropic', 'https://api.anthropic.com/v1', '', 'a')).error).toBe('catalog_unavailable')
   })
 })
+
+
+describe('Provider connection regressions', () => {
+  it('requests an Anthropic page within its supported page size', () => {
+    expect(catalogUrl('anthropic', 'https://api.anthropic.com/v1').searchParams.get('limit')).toBe('100')
+  })
+  it('fetches remote custom catalogs with their stored credential on the server', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ data: [{ id: 'custom-chat' }] })))
+    vi.stubGlobal('fetch', fetch)
+    const result = await fetchRemoteCatalog('custom', 'https://models.example.com/v1', 'test-credential')
+    expect(result.data?.models).toEqual([{ id: 'custom-chat', name: 'custom-chat' }])
+    expect(fetch).toHaveBeenCalledWith(new URL('https://models.example.com/v1/models'), expect.objectContaining({ headers: { Authorization: 'Bearer test-credential' }, redirect: 'error' }))
+  })
+  it('rejects private custom catalog addresses without sending a credential', async () => {
+    const fetch = vi.fn()
+    vi.stubGlobal('fetch', fetch)
+    expect((await fetchRemoteCatalog('custom', 'https://192.168.1.1/v1', 'test-credential')).error).toBe('invalid_url')
+    expect(fetch).not.toHaveBeenCalled()
+  })
+})

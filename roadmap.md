@@ -1,3 +1,9 @@
+# Current request
+
+- [x] Apply the login-black primary color and theme-aware Adam logo; checked light and dark in browser.
+- [x] Repair provider catalog routing, credential refresh, and connection handling; 49 tests passed, real OpenRouter catalog/save/reopen and OpenAI invalid-key error checked with a temporary test user.
+- [ ] Verify successful OpenAI/OpenRouter generation with the user’s valid provider credentials; no valid paid-provider credential is available to the agent.
+
 # Cascade migration
 
 - [x] Redesign provider selection, connect paginated model catalogs, and verify light/dark themes and phone layouts.

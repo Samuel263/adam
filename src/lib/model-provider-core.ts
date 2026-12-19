@@ -1,6 +1,10 @@
 import { getProvider, isLoopbackUrl } from '@/components/cascade/providers'
 import type { ChatMessageInput } from '@/components/cascade/providers'
 
+export function sameConnectionEndpoint(left: string, right: string) {
+  return left.trim().replace(/\/+$/, '') === right.trim().replace(/\/+$/, '')
+}
+
 export function chatCompletionsUrl(baseUrl: string) {
   const clean = baseUrl.trim().replace(/\/+$/, '')
   return clean.endsWith('/chat/completions') ? clean : `${clean}/chat/completions`

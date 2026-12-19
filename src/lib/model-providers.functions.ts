@@ -4,7 +4,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
 import type { Tables } from '@/integrations/supabase/types'
 import { PROVIDERS, getProvider, runsInBrowser } from '@/components/cascade/providers'
 import type { ModelConnection } from '@/components/cascade/providers'
-import { validConnectionEndpoint } from './model-provider-core'
+import { sameConnectionEndpoint, validConnectionEndpoint } from './model-provider-core'
 import { decryptApiKey, encryptApiKey, requestRemoteChat } from './model-providers.server'
 
 const fields = 'id,provider,label,model,base_url,encrypted_api_key,key_iv'
@@ -62,7 +62,7 @@ export const saveModelConnection = createServerFn({ method: 'POST' })
         .maybeSingle()
       existing = row
       if (!existing || existing.provider !== provider.id) return { data: null, error: 'not_connected' }
-      if (existing.encrypted_api_key && existing.base_url !== data.baseUrl.trim() && !data.apiKey?.trim()) return { data: null, error: 'key_required' }
+      if (existing.encrypted_api_key && !sameConnectionEndpoint(existing.base_url, data.baseUrl) && !data.apiKey?.trim()) return { data: null, error: 'key_required' }
     }
 
     let encrypted = existing?.encrypted_api_key ?? null
@@ -121,7 +121,7 @@ export const testModelConnection = createServerFn({ method: 'POST' })
         .maybeSingle()
       if (!existing || existing.provider !== provider.id) return { data: null, error: 'not_connected' }
       if (existing.encrypted_api_key && existing.key_iv) {
-        if (existing.base_url !== data.baseUrl.trim()) return { data: null, error: 'key_required' }
+        if (!sameConnectionEndpoint(existing.base_url, data.baseUrl)) return { data: null, error: 'key_required' }
         try { apiKey = await decryptApiKey(existing.encrypted_api_key, existing.key_iv) }
         catch { return { data: null, error: 'key_required' } }
       }

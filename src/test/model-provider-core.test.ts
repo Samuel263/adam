@@ -86,3 +86,11 @@ describe('remote chat execution', () => {
     expect(await requestRemoteChat({ provider: 'openai', baseUrl: 'https://api.openai.com/v1', apiKey: '', model: 'example', messages: [{ role: 'user', content: 'Hello' }] })).toEqual({ content: null, error: 'rate_limit' })
   })
 })
+
+
+it('treats trailing slashes as the same endpoint but never a changed host or path', async () => {
+  const { sameConnectionEndpoint } = await import('@/lib/model-provider-core')
+  expect(sameConnectionEndpoint('https://api.openai.com/v1', ' https://api.openai.com/v1/ ')).toBe(true)
+  expect(sameConnectionEndpoint('https://api.openai.com/v1', 'https://example.com/v1')).toBe(false)
+  expect(sameConnectionEndpoint('https://api.openai.com/v1', 'https://api.openai.com/v2')).toBe(false)
+})

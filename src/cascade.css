@@ -27,7 +27,7 @@ html,body{height:100%}
 body{background:var(--bg);color:var(--text);font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;position:relative;overflow-x:hidden}
 button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
 main{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;padding:24px 20px 96px}
-.logo{display:block;width:40px;height:40px;color:var(--text)}
+.logo{display:block;width:40px;height:40px;color:var(--adam-logo)}
 h1{font-weight:400;font-size:25px;line-height:32px;letter-spacing:-.58px;margin-top:22px;text-align:center}
 .wrap{position:relative;width:100%;max-width:640px;margin-top:40px}
 .wrap.open{z-index:20}
@@ -258,15 +258,19 @@ h1{font-weight:400;font-size:25px;line-height:32px;letter-spacing:-.58px;margin-
 /* Firefox (no soporta ::-webkit-scrollbar) */
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--sb-h) transparent}}
 
-/* botón de voz / enviar: terracota del logo */
-:root{--brand:oklch(0.67738 0.14444 32.937);--brand-h:oklch(0.63449 0.14648 33.090)}
+/* Color primario: el negro del botón de entrar. */
+:root{--login-black:oklch(0.24987 0.00297 196.966);--brand:var(--login-black);--brand-h:oklch(0.18 0 none);--adam-logo:var(--login-black)}
+:root[data-theme="dark"]{--adam-logo:oklch(1 0 none)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--adam-logo:oklch(1 0 none)}}
 .go{background:var(--brand);color:oklch(1.00000 0 none)}
 .go:hover{background:var(--brand-h)}
 .go.off{background:color-mix(in srgb,var(--brand) 38%,var(--box));color:oklch(1.00000 0 none);cursor:default}
 .go.off:hover{background:color-mix(in srgb,var(--brand) 38%,var(--box))}
 
 /* color de acento (azul) */
-:root{--accent:oklch(0.59166 0.17098 254.793)}
+:root{--accent:var(--login-black)}
+:root[data-theme="dark"]{--accent:oklch(0.92191 0 none)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:oklch(0.92191 0 none)}}
 
 /* ================================================================
    PULIDO — tokens, interacción y movimiento unificados
